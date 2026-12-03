@@ -1,4 +1,4 @@
-package leetcode.besttimetobuytosellstock2.besttimetobuytosellstock;
+package leetcode.besttimetobuytosellstock2;
 
 public class Solution {
     /*
