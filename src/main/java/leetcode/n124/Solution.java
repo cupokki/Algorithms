@@ -5,7 +5,7 @@ import java.util.*;
 public class Solution {
 
     // Definition for a binary tree node.
-    public class TreeNode {
+    public static class TreeNode {
         int val;
         TreeNode left;
         TreeNode right;
@@ -36,36 +36,100 @@ public class Solution {
          Max(sum(a) + sum(b) - sum(turnNode) * 2);
 
          => 모든 노드의 root 까지 sum(i)를 구한다.
-         => 모든 노드를 순회하며 i = turnNode로 지정, 위 모든 노드 노드와 비교..? 하
+         => 모든 노드를 순회하며 i = turnNode로 지정, 위 모든 노드 노드와 비교..?
          */
 
-        Map<TreeNode, Integer> memo = new HashMap<>();
-        memo.put(root, 0);
+        Map<TreeNode, Integer> prefixSums = new HashMap<>(); // root에서 해당 노드까지 누적함
+        Map<TreeNode, Integer> max = new HashMap<>(); // root에서 해당 노드까지의 최대 합
+
+        prefixSums.put(root, root.val);
+        max.put(root, root.val);
 
         Queue<TreeNode> q = new LinkedList<>();
         q.offer(root);
 
         while (!q.isEmpty()) {
-            TreeNode parent = q.poll();
-            TreeNode left = parent.left;
-            TreeNode right = parent.right;
+            TreeNode current = q.poll();
+            TreeNode left = current.left;
+            TreeNode right = current.right;
 
             if (left != null) {
-                memo.put(left, left.val + memo.get(parent));
+                int sum = left.val + prefixSums.get(current);
+                prefixSums.put(left, sum);
+                max.put(left, Math.max(sum, max.get(current)));
                 q.offer(left);
             }
 
             if (right != null) {
-                memo.put(right, right.val + memo.get(parent));
+                int sum = right.val + prefixSums.get(current);
+                prefixSums.put(right, right.val + prefixSums.get(current));
+                max.put(right, Math.max(sum, max.get(current)));
                 q.offer(right);
             }
-        }
-        int answer = 0;
 
-        for (Map.Entry<TreeNode, Integer> entry : memo.entrySet()) {
-//            TreeNode
+        }
+        int answer = root.val;
+
+        q.offer(root);
+        while (!q.isEmpty()) {
+            TreeNode current = q.poll();
+            TreeNode left = current.left;
+            TreeNode right = current.right;
+            int a = 0, b = 0;
+
+            if (left != null) {
+                a = max.get(left) - max.get(current);
+                q.offer(left);
+            }
+
+            if (right != null) {
+                b = max.get(right) - max.get(current);
+                q.offer(right);
+            }
+
+            answer = Math.max(answer, a + b + current.val);
         }
 
         return answer;
+    }
+
+    public static void main(String[] args) {
+        Solution sol = new  Solution();
+        TreeNode root = new TreeNode(1);
+        root.left = new TreeNode(2);
+        root.right = new TreeNode(3);
+//        System.out.println(sol.maxPathSum(root));
+        TreeNode root2 = initTree(Arrays.asList(1,2,null,3,null,4,null,5));
+        System.out.println(sol.maxPathSum(root2));
+
+    }
+
+    static TreeNode initTree(List<Integer> list) {
+        if (list == null || list.isEmpty() || list.get(0) == null) {
+            return null;
+        }
+
+        TreeNode root = new TreeNode(list.get(0));
+        Queue<TreeNode> queue = new LinkedList<>();
+        queue.offer(root);
+
+        int i = 1;
+        while (!queue.isEmpty() && i < list.size()) {
+            TreeNode current = queue.poll();
+
+            if (list.get(i) != null) {
+                current.left = new TreeNode(list.get(i));
+                queue.offer(current.left);
+            }
+            i++;
+
+            if (i < list.size() && list.get(i) != null) {
+                current.right = new TreeNode(list.get(i));
+                queue.offer(current.right);
+            }
+            i++;
+        }
+
+        return root;
     }
 }
