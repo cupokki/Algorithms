@@ -40,7 +40,10 @@ public class Solution {
          */
 
 
-        int answer = 0;
+        int answer = Integer.MIN_VALUE;
+
+        memo = new HashMap<>();
+
         Queue<TreeNode> q = new LinkedList<>();
 
         q.offer(root);
@@ -62,42 +65,54 @@ public class Solution {
                 q.offer(right);
             }
 
-            answer = Math.max(answer, a + b + current.val);
+            answer = Math.max(answer, current.val);
+            answer = Math.max(a + current.val, answer);
+            answer = Math.max(b + current.val, answer);
+            answer = Math.max(a + b + current.val, answer);
         }
 
         return answer;
     }
-    Map<TreeNode, Integer> memoLeft;
-    Map<TreeNode, Integer> memoRight;
+
+    Map<TreeNode, Integer> memo;
+
     int getMaxChildPath(TreeNode parent) {
-        if (parent.left == null && parent.right == null) {
+        if (memo.containsKey(parent)) {
+            return memo.get(parent);
+        }
+
+        TreeNode left = parent.left;
+        TreeNode right = parent.right;
+
+        if (left == null && right == null) {
             return parent.val;
         }
 
         int max = parent.val;
-        if (parent.left != null) {
-            if (memoLeft.containsKey(parent.left)) {
-                max = Math.max(max, memoLeft.get(parent.left));
-            } else {
-                max = Math.max(max, getMaxChildPath(parent.left));
-            }
+
+        if (left != null) {
+            max = Math.max(max, getMaxChildPath(left) + parent.val);
         }
 
-        if (parent.right != null) {
-            max = Math.max(max, getMaxChildPath(parent.right));
+        if (right != null) {
+            max = Math.max(max, getMaxChildPath(right) + parent.val);
+
         }
 
+        memo.put(parent, max);
         return max;
     }
 
     public static void main(String[] args) {
-        Solution sol = new  Solution();
+        Solution sol = new Solution();
         TreeNode root = new TreeNode(1);
         root.left = new TreeNode(2);
         root.right = new TreeNode(3);
 //        System.out.println(sol.maxPathSum(root));
-        TreeNode root2 = initTree(Arrays.asList(1,2,null,3,null,4,null,5));
-        System.out.println(sol.maxPathSum(root2));
+//        TreeNode root2 = initTree(Arrays.asList(1, 2, null, 3, null, 4, null, 5));
+//        System.out.println(sol.maxPathSum(root2));
+        TreeNode root3 = initTree(Arrays.asList(1, -2, 3));
+        System.out.println(sol.maxPathSum(root3));
 
     }
 
