@@ -48,59 +48,66 @@ public class Solution {
 
         q.offer(root);
 
-        while (!q.isEmpty()) {
-            TreeNode current = q.poll();
-            TreeNode left = current.left;
-            TreeNode right = current.right;
-
-            int a = 0, b = 0;
-
-            if (left != null) {
-                a = getMaxChildPath(left);
-                q.offer(left);
-            }
-
-            if (right != null) {
-                b = getMaxChildPath(right);
-                q.offer(right);
-            }
-
-            answer = Math.max(answer, current.val);
-            answer = Math.max(a + current.val, answer);
-            answer = Math.max(b + current.val, answer);
-            answer = Math.max(a + b + current.val, answer);
-        }
-
+//        while (!q.isEmpty()) {
+//            TreeNode current = q.poll();
+//            TreeNode left = current.left;
+//            TreeNode right = current.right;
+//
+//            int a = 0, b = 0;
+//
+//            if (left != null) {
+//                a = getMaxChildPath(left);
+//                q.offer(left);
+//            }
+//
+//            if (right != null) {
+//                b = getMaxChildPath(right);
+//                q.offer(right);
+//            }
+//
+//            answer = Math.max(answer, current.val);
+//            answer = Math.max(a + current.val, answer);
+//            answer = Math.max(b + current.val, answer);
+//            answer = Math.max(a + b + current.val, answer);
+//        }
+//
+        result = Integer.MIN_VALUE;
+        getMaxChildPath(root);
+        answer = result;
         return answer;
     }
 
     Map<TreeNode, Integer> memo;
 
+    int result;
     int getMaxChildPath(TreeNode parent) {
         if (memo.containsKey(parent)) {
             return memo.get(parent);
         }
 
-        TreeNode left = parent.left;
-        TreeNode right = parent.right;
+        TreeNode lNode = parent.left;
+        TreeNode rNode = parent.right;
 
-        if (left == null && right == null) {
-            return parent.val;
+        int left = 0;
+        int right = 0;
+        if (lNode != null) {
+            left = Math.max(0, getMaxChildPath(lNode));
         }
 
-        int max = parent.val;
-
-        if (left != null) {
-            max = Math.max(max, getMaxChildPath(left) + parent.val);
+        if (rNode != null) {
+            right = Math.max(0, getMaxChildPath(rNode));
         }
 
-        if (right != null) {
-            max = Math.max(max, getMaxChildPath(right) + parent.val);
 
-        }
+        int answer = parent.val;
+        answer = Math.max(answer, left + parent.val);
+        answer = Math.max(answer, right + parent.val);
+        answer = Math.max(answer, left + right + parent.val);
+        result = Math.max(answer, result);
 
-        memo.put(parent, max);
-        return max;
+        int singlePath = parent.val + Math.max(left, right);
+        memo.put(parent, singlePath);
+        return singlePath;
     }
 
     public static void main(String[] args) {
