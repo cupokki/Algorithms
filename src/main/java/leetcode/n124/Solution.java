@@ -39,74 +39,55 @@ public class Solution {
          => 모든 노드를 순회하며 i = turnNode로 지정, 위 모든 노드 노드와 비교..?
          */
 
-        Map<TreeNode, Integer> prefixSums = new HashMap<>(); // root에서 해당 노드까지 누적함
-        Map<TreeNode, Integer> maxLenFromRoot = new HashMap<>(); // root에서 해당 노드까지의 최대 합
 
-        prefixSums.put(root, root.val);
-        maxLenFromRoot.put(root, root.val);
-
+        int answer = 0;
         Queue<TreeNode> q = new LinkedList<>();
+
         q.offer(root);
 
-        Queue<TreeNode> leafNodes = new LinkedList<>();
         while (!q.isEmpty()) {
             TreeNode current = q.poll();
             TreeNode left = current.left;
             TreeNode right = current.right;
 
-            if (left != null) {
-                int sum = left.val + prefixSums.get(current);
-                prefixSums.put(left, sum);
-                maxLenFromRoot.put(left, Math.max(sum, maxLenFromRoot.get(current)));
-                q.offer(left);
-            }
-
-            if (right != null) {
-                int sum = right.val + prefixSums.get(current);
-                prefixSums.put(right, right.val + prefixSums.get(current));
-                maxLenFromRoot.put(right, Math.max(sum, maxLenFromRoot.get(current)));
-                q.offer(right);
-            }
-
-            if (left == null && right == null) {
-                leafNodes.add(current);
-            }
-        }
-
-
-
-
-        int answer = 0;
-        if (root.left != null) {
-            answer +=  maxLenFromRoot.get(root.left);
-        }
-        if (root.right != null) {
-            answer = maxLenFromRoot.get(root.right);
-        }
-
-        q.offer(root);
-
-        while (!q.isEmpty()) {
-            TreeNode currentAsRoot = q.poll();
-            TreeNode left = currentAsRoot.left;
-            TreeNode right = currentAsRoot.right;
-
             int a = 0, b = 0;
 
             if (left != null) {
-                a = maxLenFromRoot.get(left) - maxLenFromRoot.get(currentAsRoot);
+                a = getMaxChildPath(left);
                 q.offer(left);
             }
 
             if (right != null) {
-                b = maxLenFromRoot.get(right) - maxLenFromRoot.get(currentAsRoot);
+                b = getMaxChildPath(right);
                 q.offer(right);
             }
 
-            answer = Math.max(answer, a + b - (prefixSums.get(currentAsRoot) * 2) + currentAsRoot.val);
+            answer = Math.max(answer, a + b + current.val);
         }
 
         return answer;
+    }
+    Map<TreeNode, Integer> memoLeft;
+    Map<TreeNode, Integer> memoRight;
+    int getMaxChildPath(TreeNode parent) {
+        if (parent.left == null && parent.right == null) {
+            return parent.val;
+        }
+
+        int max = parent.val;
+        if (parent.left != null) {
+            if (memoLeft.containsKey(parent.left)) {
+                max = Math.max(max, memoLeft.get(parent.left));
+            } else {
+                max = Math.max(max, getMaxChildPath(parent.left));
+            }
+        }
+
+        if (parent.right != null) {
+            max = Math.max(max, getMaxChildPath(parent.right));
+        }
+
+        return max;
     }
 
     public static void main(String[] args) {
