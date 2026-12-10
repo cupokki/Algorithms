@@ -10,14 +10,17 @@ public class Solution {
     public List<List<String>> partition(String s) {
         int len = s.length();
         answer = new ArrayList<>();
-        splitter = new boolean[len - 1];
-        dfs(s, len - 1, 0, 0);
+        splitter = new boolean[len];
+        splitter[len - 1] = true;
+        dfs(s, len, 0);
 
         return answer;
     }
+
     List<List<String>> answer;
     boolean[] splitter;
-    void dfs (String s, int n, int idx, int start) {
+
+    void dfs(String s, int n, int idx) {
         if (idx == n) {
             List<String> result = new ArrayList<>();
             int prev = 0;
@@ -25,26 +28,24 @@ public class Solution {
                 if (splitter[i]) {
                     if (isPalindrome(s, prev, i)) {
                         result.add(s.substring(prev, i + 1));
-                        prev = i + 1;
+                    } else {
+                        return;
                     }
+                    prev = i + 1;
                 }
-            }
-            if (isPalindrome(s, prev, n)) {
-                result.add(s.substring(prev));
-                prev = n;
             }
             if (prev == n) {
                 answer.add(result);
+                System.out.println(result);
             }
             return;
         }
 
-        for (int i = start; i < n; i++) {
-            dfs(s, n, idx + 1, start + 1);
-            splitter[i] = true;
-            dfs(s, n, idx + 1, start + 1);
-            splitter[i] = false;
-        }
+        splitter[idx] = true;
+        dfs(s, n, idx + 1);
+        splitter[idx] = false;
+        dfs(s, n, idx + 1);
+
     }
 
     boolean isPalindrome(String s, int start, int end) {
@@ -59,7 +60,9 @@ public class Solution {
 
     public static void main(String[] args) {
         Solution s = new Solution();
-//        s.partition("aab");
+        s.partition("aab");
         s.partition("bb");
+        s.partition("efe");
+
     }
 }
