@@ -10,43 +10,46 @@ public class Solution {
     public List<List<String>> partition(String s) {
         int len = s.length();
         answer = new ArrayList<>();
-        spliter = new boolean[len];
-        dfs(s, len, 0, 0);
+        splitter = new boolean[len - 1];
+        dfs(s, len - 1, 0, 0);
 
         return answer;
     }
     List<List<String>> answer;
-    boolean[] spliter;
+    boolean[] splitter;
     void dfs (String s, int n, int idx, int start) {
         if (idx == n) {
             List<String> result = new ArrayList<>();
             int prev = 0;
-            for (int i = 1; i <= n; i++) {
-                if (spliter[i - 1]) {
+            for (int i = 0; i < n; i++) {
+                if (splitter[i]) {
                     if (isPalindrome(s, prev, i)) {
-                        result.add(s.substring(prev, i));
-                        prev = i;
+                        result.add(s.substring(prev, i + 1));
+                        prev = i + 1;
                     }
                 }
             }
-            if (prev != n && isPalindrome(s, prev, n - 1)) {
-                result.add(s.substring(prev, n - 1));
+            if (isPalindrome(s, prev, n)) {
+                result.add(s.substring(prev));
+                prev = n;
             }
-            answer.add(result);
+            if (prev == n) {
+                answer.add(result);
+            }
             return;
         }
 
         for (int i = start; i < n; i++) {
-            spliter[idx] = true;
             dfs(s, n, idx + 1, start + 1);
-            spliter[idx] = false;
-
+            splitter[i] = true;
+            dfs(s, n, idx + 1, start + 1);
+            splitter[i] = false;
         }
     }
 
     boolean isPalindrome(String s, int start, int end) {
         int n = (end - start) / 2;
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i <= n; i++) {
             if (s.charAt(start + i) != s.charAt(end - i)) {
                 return false;
             }
@@ -56,6 +59,7 @@ public class Solution {
 
     public static void main(String[] args) {
         Solution s = new Solution();
-        s.partition("aab");
+//        s.partition("aab");
+        s.partition("bb");
     }
 }
